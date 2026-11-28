@@ -66,7 +66,9 @@ Dhizuku 增强），再在界面里扫描、卸载、恢复。本仓库把同一
   ```
 
 - 命令行卸载失败时，把兜底 APK push 到 `/data/local/tmp/telemetry-cleaner-helper.apk`，
-  用 `app_process` 运行兜底类完成卸载，结束后删除该临时文件。
+  先读取该包已安装的 versionCode，再按上游 v1.6 的三参约定
+  （`<package> <userId> <versionCode>`）用 `app_process` 运行兜底类，结束后删除该临时文件；
+  读不到 versionCode 时跳过兜底并计入失败，避免误删。
 - 兜底 APK 优先使用本目录下的 `TelemetryCleaner-<版本>.apk`（版本记录在 `version.txt`）；
   否则查询上游最新 Release 并下载。下载失败、或新版本不含兜底类时，继续用本地兜底程序。
   也可以手动把 APK 放到脚本同目录离线使用。
@@ -92,6 +94,8 @@ cn.nubia.register
 
 ## 注意事项
 
+- 只用于自己的、已授权 USB 调试的设备；未经他人允许不要操作他人设备。
+- 卸载运营商注册组件可能影响部分功能（运营商自注册、通话录音等），已知反馈见下，并非全部。
 - 有用户反馈 `com.vivo.devicereg` 卸载后通话录音失效，脚本会提示但仍继续卸载。
 - 与上游保持一致：不要往清单里加入 `com.qualcomm.qti.services.systemhelper`。
 - 卸载运营商注册组件可能影响相关运营商功能，操作前请自行评估风险。

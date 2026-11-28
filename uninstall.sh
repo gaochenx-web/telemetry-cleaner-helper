@@ -178,6 +178,11 @@ is_installed() {
   [[ "$out" == *"package:$pkg"* ]]
 }
 
+installed_version_code() {
+  local serial="$1" pkg="$2"
+  shell_out "$serial" "dumpsys package $pkg" | sed -n 's/.*versionCode=\([0-9][0-9]*\).*/\1/p' | head -n 1
+}
+
 helper_pushed=0
 
 ensure_helper() {
@@ -235,7 +240,13 @@ for serial in "${SERIALS[@]}"; do
         failed=1
         continue
       fi
-      helper="$(shell_out "$serial" "CLASSPATH=$REMOTE_APK /system/bin/app_process /system/bin $HELPER_CLASS $pkg $uid")"
+      vc="$(installed_version_code "$serial" "$pkg")"
+      if [[ -z "$vc" ]]; then
+        echo "  $pkg 读不到 versionCode，跳过兜底"
+        failed=1
+        continue
+      fi
+      helper="$(shell_out "$serial" "CLASSPATH=$REMOTE_APK /system/bin/app_process /system/bin $HELPER_CLASS $pkg $uid $vc")"
       echo "  $helper"
       sleep 1
       if is_installed "$serial" "$uid" "$pkg"; then
