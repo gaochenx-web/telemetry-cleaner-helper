@@ -6,6 +6,9 @@
 # 只卸载下面清单里的运营商组件。某个包没装就跳过，已经卸过再跑也是跳过。
 # 系统分区里的安装包会保留。某个包想装回来时：
 #   adb shell cmd package install-existing <包名>
+#
+# 已 Root（Magisk / KernelSU 等）的设备会自动改用 Root 卸载，覆盖全部用户；
+# 首次探测时请在手机上允许 shell 的 Root 授权。
 
 set -u
 
@@ -171,11 +174,38 @@ shell_out() {
   adb -s "$serial" shell "$@" | tr -d '\r'
 }
 
+# 探测设备是否有可用 Root。su 授权弹窗无人处理时可能挂起，这里最多等 20 秒；
+# 探测成功即代表 shell 已被持续授权，后续 su 调用不会再弹窗。
+root_works() {
+  local serial="$1"
+  local tmp pid waited=0 out
+  tmp="$(mktemp)" || return 1
+  adb -s "$serial" shell "su -c id" >"$tmp" 2>&1 &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null && (( waited < 20 )); do
+    sleep 1
+    waited=$((waited + 1))
+  done
+  if kill -0 "$pid" 2>/dev/null; then
+    kill "$pid" 2>/dev/null
+    wait "$pid" 2>/dev/null
+    rm -f "$tmp"
+    return 1
+  fi
+  wait "$pid" 2>/dev/null
+  out="$(tr -d '\r' < "$tmp")"
+  rm -f "$tmp"
+  [[ "$out" == *"uid=0"* ]]
+}
+
+# 用 dumpsys 的按用户 installed 状态判断，而不是 pm list packages：
+# 部分 ROM（如 ColorOS 17）会把运营商组件从 pm list packages 里隐藏，
+# 已安装的组件会被误判为没装而跳过，卸载后的复查也会失真。
 is_installed() {
   local serial="$1" uid="$2" pkg="$3"
-  local out
-  out="$(shell_out "$serial" "pm list packages --user $uid $pkg")"
-  [[ "$out" == *"package:$pkg"* ]]
+  local state
+  state="$(shell_out "$serial" "dumpsys package $pkg" | sed -n "s/^ *User $uid: .*installed=\([a-z]*\).*/\1/p" | head -n 1)"
+  [[ "$state" == "true" ]]
 }
 
 installed_version_code() {
@@ -215,6 +245,12 @@ for serial in "${SERIALS[@]}"; do
   fi
   echo "$market ($serial)"
 
+  use_root=0
+  if root_works "$serial"; then
+    use_root=1
+    echo "  检测到可用 Root，本次改用 Root 卸载（覆盖全部用户）"
+  fi
+
   users="$(shell_out "$serial" pm list users | sed -n 's/.*UserInfo{\([0-9][0-9]*\):.*/\1/p')"
   if [[ -z "$users" ]]; then
     users="0"
@@ -230,7 +266,11 @@ for serial in "${SERIALS[@]}"; do
       if [[ "$pkg" == "com.vivo.devicereg" ]]; then
         echo "  $pkg 有用户反馈卸载后通话录音失效，仍继续卸载"
       fi
-      result="$(shell_out "$serial" "pm uninstall --user $uid $pkg")"
+      if [[ "$use_root" -eq 1 ]]; then
+        result="$(shell_out "$serial" "su -c 'pm uninstall --user $uid $pkg'")"
+      else
+        result="$(shell_out "$serial" "pm uninstall --user $uid $pkg")"
+      fi
       if [[ "$result" == "Success" ]] && ! is_installed "$serial" "$uid" "$pkg"; then
         echo "  $pkg 已卸载"
         continue

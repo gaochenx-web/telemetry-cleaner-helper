@@ -34,7 +34,7 @@ Dhizuku 增强），再在界面里扫描、卸载、恢复。本仓库把同一
 | 服务维护 | Shizuku 需启动，重启后需重新启动 | 无，数据线连上即用 |
 | 操作方式 | 手机屏幕逐台操作 | 电脑一条命令，批量处理所有已授权设备 |
 | 用户空间 | 界面手动选择 | 自动遍历全部用户 |
-| 卸载兜底 | Shizuku Binder / app_process，可选 Dhizuku / Root | `pm uninstall` + 上游同源 app_process 兜底类 |
+| 卸载兜底 | Shizuku Binder / app_process，可选 Dhizuku / Root | `pm uninstall` + 上游同源 app_process 兜底类；有 Root 自动改用 Root |
 | 恢复 | 界面一键恢复 | 手动 `cmd package install-existing` |
 
 这种方式的好处：
@@ -52,13 +52,21 @@ Dhizuku 增强），再在界面里扫描、卸载、恢复。本仓库把同一
 
 - 本方式需要电脑和数据线；原版启动 Shizuku 后可完全在手机上完成。
 - 没有图形界面：不能查看组件权限、不能逐项勾选，脚本按清单全量卸载。
-- vivo `com.vivo.devicereg` 等受系统保护的组件，shell 身份兜底与纯 Shizuku
-  同级，可能仍被拦截；原版的 Root / Dhizuku 通道更彻底。
+- vivo `com.vivo.devicereg` 等受系统保护的组件会拦截 shell 身份，兜底与纯 Shizuku
+  同级，可能仍被卸不掉。已 Root 设备脚本会自动走 Root 通道处理；未 Root 设备可考虑
+  原版 App 的 Dhizuku 增强（仅主空间，vivo 路径待社区验证）。
 
 ## 行为说明
 
+- 每台设备先探测一次 Root（`su -c id`，最多等 20 秒）。可用则本次全部卸载改走
+  `su -c 'pm uninstall --user <uid>'`（UID 0），覆盖系统分身等全部用户，也能处理
+  vivo `com.vivo.devicereg` 这类拦截 shell 身份的组件；首次探测可能需要在手机上
+  允许 shell 的 Root 授权。没有 Root 或拒绝授权时，行为与原来完全一致。
 - 遍历设备上的所有 Android 用户（含主用户以外的用户），只卸载清单内的包；
   没装的跳过，重复执行也是跳过。
+- 是否已安装按 `dumpsys package <包名>` 的按用户 `installed=` 状态判断，而不是
+  `pm list packages`：部分 ROM（实测 ColorOS 17 / Android 17）会把
+  `com.coloros.regservice` 等运营商组件从 `pm list packages` 里隐藏，用它会漏卸并误报「完成」。
 - 按用户卸载（`pm uninstall --user <uid>`），系统分区里的安装包保留。想装回来时：
 
   ```bash
