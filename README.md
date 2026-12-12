@@ -9,18 +9,55 @@
 （[Releases](https://github.com/Eynnzerr/TelemetryCleaner/releases)），运行时自动下载，
 其版权与许可（MIT）归上游作者所有。
 
-## 环境要求
+## 使用前准备
 
-- bash、adb、python3、curl
-- 手机用数据线连接电脑，开启并授权 USB 调试
-- macOS 安装 adb：`brew install android-platform-tools`
+- 一台电脑，已安装 `bash`、`adb`、`python3` 和 `curl`。macOS 可用
+  `brew install android-platform-tools` 安装 adb。
+- 一根支持数据传输的 USB 数据线。
+- 手机已在开发者选项中开启「USB 调试」，连接电脑后在手机弹窗中允许调试。
+- 首次运行时能访问 GitHub，以便脚本自动下载兜底 APK。无法访问时，可从
+  [上游 Releases](https://github.com/Eynnzerr/TelemetryCleaner/releases) 手动下载 APK，
+  按 `TelemetryCleaner-v1.6.apk` 命名后与脚本放在同一目录。
 
-## 用法
+## 下载与操作（4 步）
 
-```bash
-./uninstall.sh            # 处理所有已授权的设备
-./uninstall.sh <序列号>    # 只处理指定设备
-```
+1. **下载并解压整个项目**：打开
+   [项目页面](https://github.com/gaochenx-web/telemetry-cleaner-helper)，点击
+   **Code → Download ZIP**，或直接下载
+   [main 分支 ZIP](https://github.com/gaochenx-web/telemetry-cleaner-helper/archive/refs/heads/main.zip)。
+   解压后得到的 `uninstall.sh` 和 `version.txt` 就是运行所需的两个仓库文件，
+   请保持它们在同一目录。**不需要单独下载 APK**，脚本会自动处理。
+
+   如果选择分别下载文件，也必须同时下载 `uninstall.sh` 和 `version.txt`，
+   并放进同一个文件夹。
+
+2. **确认依赖已安装**：macOS 未安装 adb 时执行：
+
+   ```bash
+   brew install android-platform-tools
+   ```
+
+3. **连接手机**：用数据线连接电脑，在手机上允许 USB 调试。可执行
+   `adb devices` 检查，设备状态应显示为 `device`；若显示 `unauthorized`，
+   请在手机上确认授权弹窗。
+
+4. **运行脚本**：在终端进入解压后的目录，然后执行：
+
+   ```bash
+   cd telemetry-cleaner-helper-main
+   chmod +x uninstall.sh
+   ./uninstall.sh
+   ```
+
+   默认处理所有已授权连接的设备。只处理其中一台时，把 `adb devices` 显示的
+   序列号作为参数：
+
+   ```bash
+   ./uninstall.sh <序列号>
+   ```
+
+首次运行会自动下载兜底 APK 到脚本所在目录，之后可直接复用。脚本按固定清单
+卸载，执行前请先阅读下面的「注意事项」。
 
 ## 与上游 App 操作方式的对比
 
