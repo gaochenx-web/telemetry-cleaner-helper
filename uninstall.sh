@@ -3,7 +3,7 @@
 #   ./uninstall.sh
 #   ./uninstall.sh <序列号>    只处理这一台
 #
-# 只卸载下面清单里的运营商组件。某个包没装就跳过，已经卸过再跑也是跳过。
+# 只卸载下面清单里的运营商注册 / 遥测组件。某个包没装就跳过，已经卸过再跑也是跳过。
 # 系统分区里的安装包会保留。某个包想装回来时：
 #   adb shell cmd package install-existing <包名>
 #
@@ -29,10 +29,8 @@ else
   for candidate in "$ROOT"/TelemetryCleaner-v*.apk; do
     [[ -f "$candidate" ]] || continue
     APK="$candidate"
-    if [[ -z "$LOCAL_VERSION" ]]; then
-      LOCAL_VERSION="$(basename "$candidate" .apk)"
-      LOCAL_VERSION="${LOCAL_VERSION#TelemetryCleaner-}"
-    fi
+    LOCAL_VERSION="$(basename "$candidate" .apk)"
+    LOCAL_VERSION="${LOCAL_VERSION#TelemetryCleaner-}"
     break
   done
 fi
@@ -42,8 +40,12 @@ PACKAGES=(
   "com.mobiletools.systemhelper"
   "com.oppo.ctautoregist"
   "com.coloros.regservice"
+  "com.oplus.olc"
   "com.xiaomi.registration"
   "com.miui.dmregservice"
+  "com.xiaomi.security.onetrack"
+  "com.miui.misightservice"
+  "com.miui.analytics"
   "com.vivo.devicereg"
   "com.huawei.android.UEInfoCheck"
   "com.huawei.android.AutoRegSms"
@@ -52,6 +54,7 @@ PACKAGES=(
   "com.hihonor.android.AutoRegSms"
   "com.hihonor.regservice"
   "com.meizu.regservice"
+  "com.motorola.regservice"
   "cn.nubia.register"
 )
 

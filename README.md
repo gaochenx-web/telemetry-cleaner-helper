@@ -17,7 +17,7 @@
 - 手机已在开发者选项中开启「USB 调试」，连接电脑后在手机弹窗中允许调试。
 - 首次运行时能访问 GitHub，以便脚本自动下载兜底 APK。无法访问时，可从
   [上游 Releases](https://github.com/Eynnzerr/TelemetryCleaner/releases) 手动下载 APK，
-  按 `TelemetryCleaner-v1.6.apk` 命名后与脚本放在同一目录。
+  按 `TelemetryCleaner-v1.7.apk` 命名后与脚本放在同一目录。
 
 ## 下载与操作（4 步）
 
@@ -111,7 +111,7 @@ Dhizuku 增强），再在界面里扫描、卸载、恢复。本仓库把同一
   ```
 
 - 命令行卸载失败时，把兜底 APK push 到 `/data/local/tmp/telemetry-cleaner-helper.apk`，
-  先读取该包已安装的 versionCode，再按上游 v1.6 的三参约定
+  先读取该包已安装的 versionCode，再按上游 v1.7 的三参约定
   （`<package> <userId> <versionCode>`）用 `app_process` 运行兜底类，结束后删除该临时文件；
   读不到 versionCode 时跳过兜底并计入失败，避免误删。
 - 兜底 APK 优先使用本目录下的 `TelemetryCleaner-<版本>.apk`（版本记录在 `version.txt`）；
@@ -124,8 +124,12 @@ Dhizuku 增强），再在界面里扫描、卸载、恢复。本仓库把同一
 com.mobiletools.systemhelper
 com.oppo.ctautoregist
 com.coloros.regservice
+com.oplus.olc
 com.xiaomi.registration
 com.miui.dmregservice
+com.xiaomi.security.onetrack
+com.miui.misightservice
+com.miui.analytics
 com.vivo.devicereg
 com.huawei.android.UEInfoCheck
 com.huawei.android.AutoRegSms
@@ -134,6 +138,7 @@ com.hihonor.android.UEInfoCheck
 com.hihonor.android.AutoRegSms
 com.hihonor.regservice
 com.meizu.regservice
+com.motorola.regservice
 cn.nubia.register
 ```
 
