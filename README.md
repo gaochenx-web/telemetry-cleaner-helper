@@ -92,6 +92,9 @@ Dhizuku 增强），再在界面里扫描、卸载、恢复。本仓库把同一
 - vivo `com.vivo.devicereg` 等受系统保护的组件会拦截 shell 身份，兜底与纯 Shizuku
   同级，可能仍被卸不掉。已 Root 设备脚本会自动走 Root 通道处理；未 Root 设备可考虑
   原版 App 的 Dhizuku 增强（仅主空间，vivo 路径待社区验证）。
+- OPPO Find X9 Ultra（PMA110）实测：`com.oplus.olc` 会被
+  `OplusForbidUninstallAppManager` 以 customize protect app 拦截，普通 `pm uninstall`
+  与 v1.7 `app_process` 兜底均无法删除；脚本会报告失败，手机端临时 APK 正常清理。
 
 ## 行为说明
 
