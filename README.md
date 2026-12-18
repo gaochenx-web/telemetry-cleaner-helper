@@ -95,6 +95,12 @@ Dhizuku 增强），再在界面里扫描、卸载、恢复。本仓库把同一
 - OPPO Find X9 Ultra（PMA110）实测：`com.oplus.olc` 会被
   `OplusForbidUninstallAppManager` 以 customize protect app 拦截，普通 `pm uninstall`
   与 v1.7 `app_process` 兜底均无法删除；脚本会报告失败，手机端临时 APK 正常清理。
+- 本脚本当前未集成 Dhizuku。上游在 PGEM10 上通过 Dhizuku Device Owner 通道实现了
+  主空间（用户 0）免 Root 卸载和恢复，但需要安装并激活 Dhizuku、在上游 App 中启用
+  Dhizuku 增强；系统分身等其他用户仍需 Root，停用或隐藏仍会被拦截。详见
+  [OLC 保护分析](https://github.com/Eynnzerr/TelemetryCleaner/blob/main/docs/reports/oplus-olc-protection.md)。
+  将该通道接入本脚本需要另行开发手机端辅助 APK，本仓库当前未提供；Find X9 Ultra 的
+  Dhizuku 路径尚未实测。
 
 ## 行为说明
 
